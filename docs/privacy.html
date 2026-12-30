@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy &amp; Terms — GoneTube</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090b10'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e11d48'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #131722;
+      --border: #283145;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+    a { color: #93c5fd; }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 36px 24px 72px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      color: var(--muted);
+      margin: 0 0 32px;
+    }
+    section {
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(40, 49, 69, 0.6);
+    }
+    section:last-of-type { border-bottom: none; }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    p, li { color: #d1d5db; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 40px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="./index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>GoneTube</span>
+      </a>
+      <a href="./index.html">Back to GoneTube</a>
+    </header>
+
+    <main>
+      <h1>Privacy Policy &amp; Terms</h1>
+      <p class="sub">Last updated: December 2026 · Creator: Luke Rayan</p>
+
+      <section>
+        <h2>1. No Affiliation Disclaimer</h2>
+        <p>
+          <strong>GoneTube is an independent project and is not affiliated with, endorsed by, sponsored by, or connected to YouTube or Google LLC.</strong>
+          YouTube, Google Sheets, and Google Apps Script are trademarks of Google LLC.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Privacy Policy</h2>
+        <ul>
+          <li><strong>Zero data collection:</strong> GoneTube runs no external servers, collects no analytics, and does not track your browsing history.</li>
+          <li><strong>Local browser storage:</strong> Playlist snapshots and saved video titles are stored locally inside your browser profile.</li>
+          <li><strong>Optional Google Sheets sync:</strong> If you choose to connect Google Sheets, snapshots are sent directly from your browser to your own Google Apps Script Web App URL inside your personal Google Drive, protected by an automatic secret key.</li>
+          <li><strong>External links:</strong> Clicking search links (such as YouTube Search, Wayback Machine, or Google) or support links (Ko-fi, GitHub, Google Forms) opens those third-party websites under their own privacy policies.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Terms &amp; No Warranty</h2>
+        <p>
+          GoneTube is free software provided <strong>"as is"</strong>, without warranty of any kind.
+        </p>
+        <ul>
+          <li>GoneTube compares new snapshots against titles it previously saved. It cannot recover deleted video files or guarantee titles for videos that disappeared before your first snapshot.</li>
+          <li>YouTube and Google Sheets interfaces may change over time, which can temporarily affect scanning or syncing until an update is released.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Open-Source License (GNU GPLv3)</h2>
+        <p>
+          GoneTube is copyright &copy; 2026 <strong>Luke Rayan</strong> and released under the
+          <a href="https://github.com/lukerayan-wq/gonetube/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU General Public License v3.0 (GPLv3)</a>.
+          Anyone who copies, modifies, or redistributes GoneTube must credit the original author and publish their modified source code under the same GPLv3 license.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      GoneTube is not affiliated with YouTube or Google.
+    </footer>
+  </div>
+</body>
+</html>

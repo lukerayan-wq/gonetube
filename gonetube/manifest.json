@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "GoneTube — YouTube Playlist Deleted Video Tracker",
   "version": "1.0.0",
+  "author": "Luke Rayan",
   "description": "Snapshot your YouTube playlists (including Private & Watch Later), recover titles of deleted videos, and sync directly to Google Sheets.",
   "permissions": [
     "storage",
