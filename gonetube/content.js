@@ -632,6 +632,22 @@
         };
       }
 
+      // Unnumbered hidden-videos banner: if >5 videos AND >5% of expectedTotal are missing, ask user to confirm
+      if (!forceSave && isUnnumberedHiddenBanner && expectedTotal != null && expectedTotal > 0) {
+        const missingFromTotal = expectedTotal - items.length;
+        if (missingFromTotal > 5 && missingFromTotal / expectedTotal > 0.05) {
+          resetFloatingPill();
+          return {
+            ok: false,
+            needsConfirm: true,
+            confirmReason: 'unnumbered_hidden_gap',
+            loadedCount: items.length,
+            expectedCount: expectedTotal,
+            error: `Loaded ${items.length} of ${expectedTotal} videos (${missingFromTotal} missing). YouTube's banner does not show how many videos are hidden. Retry or click Save anyway if the playlist reached the bottom.`
+          };
+        }
+      }
+
       const payload = {
         playlistId: startingListId,
         title: extractPlaylistTitle(container),
