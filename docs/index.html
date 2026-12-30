@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GoneTube — Know Which YouTube Videos Disappeared From Your Playlist</title>
   <meta name="description" content="GoneTube saves the titles of videos in your YouTube playlists (including Watch Later & Private). Compare later to see which deleted or hidden videos vanished." />
+  <meta property="og:title" content="GoneTube — Know Which YouTube Videos Disappeared From Your Playlist" />
+  <meta property="og:description" content="Save the titles of your YouTube playlists before they vanish. Compare later to see which deleted, hidden, or private videos disappeared." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lukerayan-wq.github.io/gonetube/" />
+  <meta property="og:image" content="https://lukerayan-wq.github.io/gonetube/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GoneTube — Know Which YouTube Videos Disappeared From Your Playlist" />
+  <meta name="twitter:description" content="Save the titles of your YouTube playlists before they vanish. Free Chrome, Brave & Edge extension." />
+  <meta name="twitter:image" content="https://lukerayan-wq.github.io/gonetube/og-preview.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23131722'/%3E%3Cline x1='80' y1='78' x2='104' y2='102' stroke='%23f3f4f6' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='56' cy='54' r='33' fill='%231c2231' stroke='%23f3f4f6' stroke-width='10'/%3E%3Cpolygon points='48,39 74,54 48,69' fill='%23e11d48'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -869,7 +878,7 @@
       </a>
       <nav aria-label="Main navigation">
         <a href="#how-it-works" class="hide-mobile">How it works</a>
-        <a href="#demo" class="hide-mobile">Example</a>
+        <a href="#demo" class="hide-mobile open-demo-link">Example</a>
         <a href="#setup">Setup</a>
         <a href="#faq" class="hide-mobile">Questions</a>
       </nav>
@@ -886,8 +895,8 @@
 
           <div class="hero-actions">
             <a href="#setup" id="hero-setup-btn" class="btn btn-primary desktop-only-cta">Set up GoneTube free</a>
-            <button type="button" id="mobile-copy-link-btn" class="btn btn-primary mobile-only-cta">Copy link for my computer</button>
-            <a href="#demo" class="btn-link">See an example</a>
+            <button type="button" id="mobile-copy-link-btn" class="btn btn-primary mobile-only-cta mobile-copy-link">Copy link for my computer</button>
+            <a href="#demo" class="btn-link open-demo-link">See an example</a>
           </div>
 
           <p class="hero-meta">Free · Works on Chrome, Brave &amp; Edge on desktop · Google Sheets optional</p>
@@ -996,7 +1005,7 @@
           <div id="demo-collapsed" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
             <div>
               <div style="font-weight:700;font-size:16px;margin-bottom:4px">Sample Playlist: Late Night Vibes (4 videos saved)</div>
-              <div style="color:var(--muted);font-size:14.5px">Click the button to simulate 2 videos vanishing and test the Search YT &amp; Archive flow.</div>
+              <div style="color:var(--muted);font-size:14.5px">Click the button to simulate 2 videos vanishing and test the Search YouTube &amp; Archive flow.</div>
             </div>
             <button type="button" id="open-demo-btn" class="btn btn-primary">See an example</button>
           </div>
@@ -1050,6 +1059,13 @@
           </details>
 
           <details class="faq-item">
+            <summary>Does it run automatically, or how often should I take a snapshot?</summary>
+            <div class="faq-answer">
+              GoneTube runs only when you click <strong>Snapshot Playlist</strong> on YouTube. Take a snapshot whenever you add new videos, or once a month to check for missing titles.
+            </div>
+          </details>
+
+          <details class="faq-item">
             <summary>Do I need Google Sheets to use GoneTube?</summary>
             <div class="faq-answer">
               No. GoneTube works completely inside your browser by default. Google Sheets is an optional extra if you want a cloud spreadsheet backup with automatic archiving and 1-click search links.
@@ -1080,7 +1096,7 @@
           <details class="faq-item">
             <summary>How do I remove GoneTube if I no longer want it?</summary>
             <div class="faq-answer">
-              Open your browser's extensions page (for example <code>chrome://extensions</code>), find GoneTube, and click <strong>Remove</strong>. You can then delete the unzipped <code>gonetube</code> folder from your computer.
+              Open your browser's extensions page (for example <code>chrome://extensions</code>), find GoneTube, and click <strong>Remove</strong>. Removing the extension clears snapshots saved in your browser, so export a backup or sync to Google Sheets first if you want to keep them. You can then delete the unzipped <code>gonetube</code> folder from your computer.
             </div>
           </details>
         </div>
@@ -1092,7 +1108,8 @@
           <h2>Ready to save your playlist titles?</h2>
           <p>Take your first snapshot today before another video vanishes.</p>
         </div>
-        <a href="#setup" id="final-setup-btn" class="btn btn-primary">Set up GoneTube free</a>
+        <a href="#setup" id="final-setup-btn" class="btn btn-primary desktop-only-cta">Set up GoneTube free</a>
+        <button type="button" id="final-mobile-copy-btn" class="btn btn-primary mobile-only-cta mobile-copy-link">Copy link for my computer</button>
       </section>
     </main>
 
@@ -1113,18 +1130,17 @@
 
   <script>
     /* ==================== Mobile Copy Link ==================== */
-    const mobileCopyBtn = document.getElementById('mobile-copy-link-btn');
-    if (mobileCopyBtn) {
-      mobileCopyBtn.addEventListener('click', async () => {
+    document.querySelectorAll('.mobile-copy-link').forEach((btn) => {
+      btn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(window.location.href);
-          mobileCopyBtn.textContent = '✓ Link copied — open on your computer';
-          setTimeout(() => { mobileCopyBtn.textContent = 'Copy link for my computer'; }, 3000);
+          btn.textContent = '✓ Link copied — open on your computer';
+          setTimeout(() => { btn.textContent = 'Copy link for my computer'; }, 3000);
         } catch {
-          mobileCopyBtn.textContent = 'Copy the address bar link on your computer';
+          btn.textContent = 'Copy the address bar link on your computer';
         }
       });
-    }
+    });
 
     /* ==================== 4-Scene Corrected Story Animation ==================== */
     const STORY_SCENES = [
@@ -1154,7 +1170,7 @@
         badge: 'Step 4 · Result',
         badgeStyle: 'background:#10b981;color:#052e16;',
         tag: '4 / 4',
-        caption: 'GoneTube reveals both deleted titles with a 1-click "Search YT" link to find a replacement.'
+        caption: 'GoneTube reveals both deleted titles with a 1-click "Search YouTube" link to find a replacement.'
       }
     ];
 
@@ -1352,7 +1368,19 @@
       return b;
     });
 
+    function syncStorySvgViewBox() {
+      const svg = document.getElementById('story-scene-svg');
+      if (!svg) return;
+      if (window.innerWidth <= 600) {
+        svg.setAttribute('viewBox', '254 18 362 190');
+      } else {
+        svg.setAttribute('viewBox', '0 0 640 272');
+      }
+    }
+    window.addEventListener('resize', syncStorySvgViewBox);
+
     function renderStage() {
+      syncStorySvgViewBox();
       pillButtons.forEach((btn, i) => btn.setAttribute('aria-pressed', i === sceneIdx ? 'true' : 'false'));
       const current = STORY_SCENES[sceneIdx];
       document.getElementById('story-scene-svg').innerHTML = buildStorySvg(sceneIdx);
@@ -1362,12 +1390,20 @@
       document.getElementById('stage-caption-text').textContent = current.caption;
       document.getElementById('stage-tag').textContent = current.tag;
       document.getElementById('stage-progress-fill').style.width = `${progressPct}%`;
-      document.getElementById('stage-play-btn').textContent = scenePlaying ? 'Pause' : 'Play';
+      const isAtEnd = !scenePlaying && sceneIdx === STORY_SCENES.length - 1 && progressPct >= 100;
+      document.getElementById('stage-play-btn').textContent = scenePlaying ? 'Pause' : (isAtEnd ? 'Replay' : 'Play');
       document.getElementById('stage-shell').classList.toggle('is-paused', !scenePlaying);
     }
 
     document.getElementById('stage-play-btn').addEventListener('click', () => {
-      scenePlaying = !scenePlaying;
+      if (!scenePlaying && sceneIdx === STORY_SCENES.length - 1 && progressPct >= 100) {
+        sceneIdx = 0;
+        progressPct = 0;
+        storyCalIdx = 0;
+        scenePlaying = true;
+      } else {
+        scenePlaying = !scenePlaying;
+      }
       renderStage();
     });
 
@@ -1654,8 +1690,8 @@
         if (wizLocalDone) {
           leftHtml += `
             <div class="wiz-check" style="font-size:15.5px">
-              <strong>Setup complete! Your titles are saved in your browser.</strong><br/>
-              Next month, open the same playlist and click <strong>Snapshot Playlist</strong> again to see if anything disappeared.
+              <strong>Setup guide complete!</strong><br/>
+              Once you click <strong>Snapshot Playlist</strong> on YouTube, your titles are saved in your browser. Next month, click it again on the same playlist to see if anything disappeared.
             </div>
             <p class="wiz-text">Want a cloud spreadsheet backup too? You can connect Google Sheets now or anytime later inside GoneTube.</p>
             <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px">
@@ -1685,7 +1721,7 @@
             <li>Create a <a href="https://sheets.new" target="_blank" rel="noopener noreferrer">new Google Sheet</a>.</li>
             <li>Click <strong>Extensions</strong>, then <strong>Apps Script</strong>. Delete the starter code, paste, and press <strong>Save</strong>.</li>
           </ol>
-          <div class="wiz-check"><strong>You should see:</strong> Your script saved in the Apps Script editor with your key filled in on line 14.</div>
+          <div class="wiz-check"><strong>You should see:</strong> Your script saved in the Apps Script editor with your key filled in near the top.</div>
         `;
       } else if (wizStep === 4) {
         leftHtml += `
@@ -1865,9 +1901,10 @@
     }
 
     function renderSim() {
-      const missingCount = simRows.filter((r) => r.status !== 'Active').length;
+      const activeCount = simRows.filter((r) => r.status === 'Active').length;
+      const missingCount = simRows.length - activeCount;
       document.getElementById('sim-status-line').textContent =
-        `${simRows.length} in playlist · ${missingCount} missing · ${simArchive.length} archived`;
+        `Tracked: ${simRows.length} · Active: ${activeCount} · Missing: ${missingCount} · Archived: ${simArchive.length}`;
 
       const tbody = document.getElementById('sim-tbody');
       const cards = document.getElementById('sim-mobile-cards');
@@ -1894,7 +1931,7 @@
           link.href = ytSearchUrl(r);
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
-          link.textContent = 'Search YT';
+          link.textContent = 'Search YouTube';
           link.style.fontWeight = '700';
 
           const sel = document.createElement('select');
@@ -1938,7 +1975,7 @@
           mLink.href = ytSearchUrl(r);
           mLink.target = '_blank';
           mLink.rel = 'noopener noreferrer';
-          mLink.textContent = 'Search YT';
+          mLink.textContent = 'Search YouTube';
           mLink.style.fontWeight = '700';
 
           const mSel = document.createElement('select');
@@ -1969,10 +2006,15 @@
       }
     }
 
-    document.getElementById('open-demo-btn').addEventListener('click', () => {
+    function openDemoSimulator() {
       document.getElementById('demo-collapsed').style.display = 'none';
       document.getElementById('demo-expanded').style.display = 'block';
       renderSim();
+    }
+
+    document.getElementById('open-demo-btn').addEventListener('click', openDemoSimulator);
+    document.querySelectorAll('.open-demo-link').forEach((link) => {
+      link.addEventListener('click', openDemoSimulator);
     });
 
     document.getElementById('sim-vanish-btn').addEventListener('click', () => {
