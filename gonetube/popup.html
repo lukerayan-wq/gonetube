@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoneTube</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>GoneTube</h1>
+        <p class="subtitle">Track &amp; recover deleted videos</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center">
+      <button id="open-sheets-btn" class="btn-ghost" type="button" title="Google Sheets">☁ Setup Sheets</button>
+      <button id="open-dashboard-btn" class="btn-ghost" type="button">Dashboard →</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section id="setup-card" class="card hidden"></section>
+
+    <section id="context-card" class="card">
+      <div class="muted">Checking current tab...</div>
+    </section>
+
+    <section id="result-card" class="card hidden"></section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Tracked Playlists</h2>
+        <span id="playlist-count" class="count-pill">0</span>
+      </div>
+      <div id="playlists-list" class="playlists-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoneTube — Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>GoneTube</h1>
+          <div class="muted small">Deleted Video Tracker</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">Playlists</div>
+      <nav id="sidebar-playlists" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-section-label">Backup &amp; Export</div>
+        <button id="export-json-btn" class="side-action-btn" type="button">⬇ Export Full Backup (.json)</button>
+        <button id="import-json-btn" class="side-action-btn" type="button">⬆ Import Backup (.json)</button>
+        <button id="export-csv-btn" class="side-action-btn" type="button">📄 Export Missing (.csv)</button>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+
+        <div class="sidebar-section-label" style="margin-top:8px">Feedback &amp; Support</div>
+        <a class="side-action-btn" style="text-decoration:none;display:block" href="https://docs.google.com/forms/d/e/1FAIpQLSeSK0IR2R_NmIGAeHujScwQNTmzdo7_Z7RJ9-ECGvl6VpXwHg/viewform" target="_blank" rel="noopener noreferrer">🐛 Report a Bug (Anonymous)</a>
+        <a class="side-action-btn" style="text-decoration:none;display:block" href="https://ko-fi.com/lukerayan" target="_blank" rel="noopener noreferrer">☕ Support on Ko-fi</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section id="welcome-banner" class="welcome-card hidden"></section>
+
+      <header class="top-bar">
+        <div>
+          <h2 id="view-title">All Tracked Playlists</h2>
+          <div id="view-subtitle" class="muted"></div>
+        </div>
+        <div id="top-actions" class="top-actions"></div>
+      </header>
+
+      <section id="stats-row" class="stats-row"></section>
+
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-tab="alerts" type="button">
+          Missing &amp; Deleted <span id="tab-alerts-count" class="tab-pill">0</span>
+        </button>
+        <button class="tab-btn" data-tab="compare" type="button">
+          Compare Snapshots
+        </button>
+        <button class="tab-btn" data-tab="videos" type="button">
+          All Saved Videos
+        </button>
+        <button class="tab-btn" data-tab="sheets" type="button">
+          ☁ Google Sheets <span id="tab-sheets-dot" class="tab-pill">Off</span>
+        </button>
+      </div>
+
+      <section id="tab-alerts" class="tab-panel"></section>
+      <section id="tab-compare" class="tab-panel hidden"></section>
+      <section id="tab-videos" class="tab-panel hidden"></section>
+      <section id="tab-sheets" class="tab-panel hidden"></section>
+    </main>
+  </div>
+
+  <div id="status-banner" class="status-banner hidden"></div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
