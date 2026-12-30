@@ -720,6 +720,7 @@ export function buildLookupLinks(videoId, title, channel) {
     youtubeSearch: searchQuery
       ? `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery)}`
       : null,
+    videoFinder: `https://findyoutubevideo.thetechrobo.ca/?q=${encodeURIComponent(originalUrl)}`,
     googleIdSearch: `https://www.google.com/search?q=${encodeURIComponent(`"${videoId}"`)}`,
     waybackMachine: `https://web.archive.org/web/*/${originalUrl}`,
     archivarix: `https://tube.archivarix.net/?q=${encodeURIComponent(videoId)}`

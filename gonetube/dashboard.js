@@ -423,11 +423,20 @@ function createAlertCard(alert) {
 
   actions.push(
     el('a', {
-      className: 'btn',
-      href: links.googleIdSearch,
+      className: links.youtubeSearch ? 'btn' : 'btn btn-primary',
+      href: links.videoFinder,
       target: '_blank',
       rel: 'noopener noreferrer',
-      text: 'Google ID'
+      text: 'Find Archived Video'
+    }),
+    el('button', {
+      type: 'button',
+      className: 'btn',
+      text: 'Copy Clean URL',
+      onClick: async () => {
+        await navigator.clipboard.writeText(links.originalUrl);
+        showBanner('Copied clean YouTube URL!');
+      }
     }),
     el('a', {
       className: 'btn',
@@ -794,18 +803,27 @@ function renderCompareTab() {
                 })
               : null,
             el('a', {
+              className: links.youtubeSearch ? 'btn' : 'btn btn-primary',
+              href: links.videoFinder,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              text: 'Find Archived Video'
+            }),
+            el('button', {
+              type: 'button',
+              className: 'btn',
+              text: 'Copy Clean URL',
+              onClick: async () => {
+                await navigator.clipboard.writeText(links.originalUrl);
+                showBanner('Copied clean YouTube URL!');
+              }
+            }),
+            el('a', {
               className: 'btn',
               href: links.waybackMachine,
               target: '_blank',
               rel: 'noopener noreferrer',
               text: 'Wayback Machine'
-            }),
-            el('a', {
-              className: 'btn',
-              href: links.googleIdSearch,
-              target: '_blank',
-              rel: 'noopener noreferrer',
-              text: 'Google ID'
             })
           ])
         ])

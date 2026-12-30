@@ -165,6 +165,10 @@ test('alertsToCsv escapes commas/quotes and buildLookupLinks constructs valid UR
 
   const links = buildLookupLinks('abc12345678', 'Track', 'Band');
   assert.equal(links.originalUrl, 'https://www.youtube.com/watch?v=abc12345678');
+  assert.equal(
+    links.videoFinder,
+    'https://findyoutubevideo.thetechrobo.ca/?q=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabc12345678'
+  );
   assert.match(links.youtubeSearch, /Track%20Band/);
   assert.match(links.waybackMachine, /web\.archive\.org/);
   assert.match(links.archivarix, /tube\.archivarix\.net/);
