@@ -700,9 +700,22 @@
     floatingRoot.id = 'ytps-floating-root';
     floatingRoot.innerHTML = `
       <div id="ytps-toast" class="ytps-toast ytps-hidden" role="status"></div>
+      <div id="ytps-scan-tip" class="ytps-scan-tip ytps-hidden" role="status" aria-live="polite">
+        <div class="ytps-scan-tip-head">
+          <span class="ytps-spinner" aria-hidden="true"></span>
+          <span id="ytps-scan-tip-title">Scanning playlist...</span>
+        </div>
+        <div class="ytps-progress-track">
+          <div id="ytps-progress-fill" class="ytps-progress-fill"></div>
+        </div>
+        <div id="ytps-scan-tip-note" class="ytps-scan-tip-note">
+          Keep this tab open. Large playlists (300+ videos) load in batches of 100 and may pause briefly while YouTube catches up.
+        </div>
+      </div>
       <div id="ytps-pill" class="ytps-pill">
         <button id="ytps-snap-btn" class="ytps-btn-primary" type="button" title="Scroll & snapshot this entire playlist">
-          <span class="ytps-icon">📸</span>
+          <span id="ytps-snap-icon" class="ytps-icon">📸</span>
+          <span id="ytps-snap-spinner" class="ytps-spinner ytps-hidden" aria-hidden="true"></span>
           <span id="ytps-snap-label">Snapshot Playlist</span>
         </button>
         <button id="ytps-cancel-btn" class="ytps-btn-cancel ytps-hidden" type="button" title="Cancel scan">✕</button>
@@ -752,20 +765,46 @@
     const label = floatingRoot.querySelector('#ytps-snap-label');
     const cancelBtn = floatingRoot.querySelector('#ytps-cancel-btn');
     const snapBtn = floatingRoot.querySelector('#ytps-snap-btn');
+    const icon = floatingRoot.querySelector('#ytps-snap-icon');
+    const spinner = floatingRoot.querySelector('#ytps-snap-spinner');
+    const tip = floatingRoot.querySelector('#ytps-scan-tip');
+    const tipTitle = floatingRoot.querySelector('#ytps-scan-tip-title');
+    const tipNote = floatingRoot.querySelector('#ytps-scan-tip-note');
+    const progressFill = floatingRoot.querySelector('#ytps-progress-fill');
+    const toast = floatingRoot.querySelector('#ytps-toast');
     if (!label) return;
 
     snapBtn.disabled = true;
     cancelBtn.classList.remove('ytps-hidden');
+    if (icon) icon.classList.add('ytps-hidden');
+    if (spinner) spinner.classList.remove('ytps-hidden');
+    if (toast) toast.classList.add('ytps-hidden');
+    if (tip) tip.classList.remove('ytps-hidden');
 
+    let pct = 15;
     if (phase === 'saving') {
-      label.textContent = `Saving ${loaded} videos...`;
+      pct = 100;
+      label.textContent = `Saving ${loaded}...`;
+      if (tipTitle) tipTitle.textContent = `Saving ${loaded} videos...`;
+      if (tipNote) tipNote.textContent = 'Comparing titles and updating your snapshot.';
     } else if (phase === 'paused_bg') {
-      label.textContent = `Paused at ${loaded} (return to tab)`;
-    } else if (expectedTotal && expectedTotal > loaded) {
-      label.textContent = `Scanning ${loaded}/${expectedTotal} (keep tab open)`;
+      pct = expectedTotal && expectedTotal > 0 ? Math.min(95, Math.round((loaded / expectedTotal) * 100)) : 50;
+      label.textContent = `Paused (${loaded})`;
+      if (tipTitle) tipTitle.textContent = `Paused at ${loaded} videos`;
+      if (tipNote) tipNote.textContent = 'Return to this tab to continue scanning. Chrome pauses scrolling in background tabs.';
+    } else if (expectedTotal && expectedTotal > 0) {
+      pct = Math.max(8, Math.min(96, Math.round((loaded / expectedTotal) * 100)));
+      label.textContent = `Scanning ${loaded}/${expectedTotal}`;
+      if (tipTitle) tipTitle.textContent = `Scanning ${loaded} of ${expectedTotal} videos...`;
+      if (tipNote) tipNote.textContent = 'Keep this tab open. Large playlists (300+ videos) load in batches of 100 and may pause briefly while YouTube catches up.';
     } else {
-      label.textContent = `Scanning ${loaded} (keep tab open)`;
+      pct = Math.min(90, 15 + Math.round((loaded % 300) / 4));
+      label.textContent = `Scanning ${loaded}...`;
+      if (tipTitle) tipTitle.textContent = `Scanning ${loaded} videos...`;
+      if (tipNote) tipNote.textContent = 'Keep this tab open. Large playlists (300+ videos) load in batches of 100 and may pause briefly while YouTube catches up.';
     }
+
+    if (progressFill) progressFill.style.width = `${pct}%`;
   }
 
   function resetFloatingPill() {
@@ -773,9 +812,15 @@
     const label = floatingRoot.querySelector('#ytps-snap-label');
     const cancelBtn = floatingRoot.querySelector('#ytps-cancel-btn');
     const snapBtn = floatingRoot.querySelector('#ytps-snap-btn');
+    const icon = floatingRoot.querySelector('#ytps-snap-icon');
+    const spinner = floatingRoot.querySelector('#ytps-snap-spinner');
+    const tip = floatingRoot.querySelector('#ytps-scan-tip');
     if (label) label.textContent = 'Snapshot Playlist';
     if (snapBtn) snapBtn.disabled = false;
     if (cancelBtn) cancelBtn.classList.add('ytps-hidden');
+    if (icon) icon.classList.remove('ytps-hidden');
+    if (spinner) spinner.classList.add('ytps-hidden');
+    if (tip) tip.classList.add('ytps-hidden');
   }
 
   async function refreshFloatingPillBadge() {
