@@ -210,6 +210,7 @@ async function syncPlaylistsToSheets(playlistIds, webAppUrl, secretKey = '', exp
       const settingsPatch = { lastSyncedAt: new Date().toISOString(), onboardingDone: true };
       if (lastSuccess.spreadsheetUrl) settingsPatch.spreadsheetUrl = lastSuccess.spreadsheetUrl;
       if (lastSuccess.spreadsheetName) settingsPatch.spreadsheetName = lastSuccess.spreadsheetName;
+      if (lastSuccess.scriptVersion) settingsPatch.scriptVersion = lastSuccess.scriptVersion;
       await saveSettings(settingsPatch);
     });
   }
@@ -329,6 +330,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
                   patch.sheetsWebAppUrl = check.normalized;
                   patch.spreadsheetUrl = '';
                   patch.spreadsheetName = '';
+                  patch.scriptVersion = '';
                   patch.lastSyncedAt = null;
                   patch.connectionGen = (current.connectionGen || 0) + 1;
                 }
@@ -336,6 +338,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
                 patch.sheetsWebAppUrl = '';
                 patch.spreadsheetUrl = '';
                 patch.spreadsheetName = '';
+                patch.scriptVersion = '';
                 patch.lastSyncedAt = null;
                 patch.connectionGen = (current.connectionGen || 0) + 1;
               }
@@ -365,6 +368,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
               const patch = { onboardingDone: true };
               if (res.spreadsheetUrl) patch.spreadsheetUrl = res.spreadsheetUrl;
               if (res.spreadsheetName) patch.spreadsheetName = res.spreadsheetName;
+              if (res.scriptVersion) patch.scriptVersion = res.scriptVersion;
               await saveSettings(patch);
             });
           }

@@ -18,7 +18,7 @@ This document is written so any AI assistant (Claude, ChatGPT, Gemini, Codex, Cu
 
 ```text
 gonetube/
-├── manifest.json            # Chrome MV3 manifest (v1.3.2)
+├── manifest.json            # Chrome MV3 manifest (v1.0.0)
 ├── background.js            # MV3 service worker: serialized DB/settings locks, S1 secret key, badge count, Sheets HTTP sync, welcome tab on install
 ├── content.js               # Injected on youtube.com/*: auto-scroll scraper (classic + 2026 DOM), list= filtering, Retry/Save anyway confirm
 ├── content.css              # Styles for floating pill & toasts

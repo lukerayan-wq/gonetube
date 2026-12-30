@@ -1,5 +1,5 @@
 /**
- * GoneTube — Google Sheets Receiver, Auto-Archiver & Formatter (Apps Script v1.3.2)
+ * GoneTube — Google Sheets Receiver, Auto-Archiver & Formatter (Apps Script v1.0.0)
  *
  * Setup:
  * 1. Create a new Google spreadsheet.
@@ -11,6 +11,7 @@
  * 5. Copy the Web app URL (ends with /exec) into GoneTube.
  */
 
+var GONETUBE_SCRIPT_VERSION = '1.0.0';
 // S1/C2: GoneTube fills this in automatically when you copy Code.gs from the dashboard.
 var GONETUBE_SECRET_KEY = '';
 
@@ -282,6 +283,7 @@ function doPost(e) {
       return jsonResponse({
         ok: true,
         app: 'GoneTube',
+        scriptVersion: GONETUBE_SCRIPT_VERSION,
         authEnabled: true,
         spreadsheetName: ss.getName(),
         spreadsheetUrl: ss.getUrl()
@@ -293,6 +295,7 @@ function doPost(e) {
       return jsonResponse({
         ok: true,
         app: 'GoneTube',
+        scriptVersion: GONETUBE_SCRIPT_VERSION,
         authEnabled: true,
         spreadsheetName: ss.getName(),
         spreadsheetUrl: ss.getUrl(),

@@ -1098,7 +1098,7 @@
 
     <!-- Clean Footer (Warm Ko-fi & Bug Report links) -->
     <footer>
-      <div>Made by Luke Rayan · If GoneTube saved your playlist, feel free to send a coffee my way.</div>
+      <div>Made by Luke Rayan<span id="site-version"></span> · If GoneTube saved your playlist, feel free to send a coffee my way.</div>
       <div class="footer-links">
         <a href="https://github.com/lukerayan-wq/gonetube" target="_blank" rel="noopener noreferrer">Source Code</a>
         <a href="https://docs.google.com/forms/d/e/1FAIpQLSeSK0IR2R_NmIGAeHujScwQNTmzdo7_Z7RJ9-ECGvl6VpXwHg/viewform" target="_blank" rel="noopener noreferrer">Report a Bug</a>
@@ -1560,6 +1560,22 @@
       } catch {}
     }
 
+    let releaseInfo = { version: '', zipFile: 'gonetube.zip' };
+
+    fetch('./version.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.version) return;
+        releaseInfo = {
+          version: String(data.version),
+          zipFile: String(data.zipFile || `gonetube-v${data.version}.zip`)
+        };
+        const siteVer = document.getElementById('site-version');
+        if (siteVer) siteVer.textContent = ` · GoneTube v${releaseInfo.version}`;
+        renderWizard();
+      })
+      .catch(() => {});
+
     function renderWizard() {
       const visibleSteps = showSheetsSteps ? WIZARD_STEPS : WIZARD_STEPS.slice(0, 3);
       if (wizStep >= visibleSteps.length) wizStep = visibleSteps.length - 1;
@@ -1588,14 +1604,17 @@
       let leftHtml = `<div class="wiz-kicker">${step.kicker}</div><h3 class="wiz-title">${step.title}</h3>`;
 
       if (wizStep === 0) {
+        const dlLabel = releaseInfo.version
+          ? `Download GoneTube v${releaseInfo.version} (.zip)`
+          : 'Download GoneTube (.zip)';
         leftHtml += `
           <p class="wiz-text">Download the extension folder and unzip it on your computer.</p>
           <div style="margin-bottom:16px">
-            <a class="btn btn-primary" href="./gonetube.zip" download>Download GoneTube (.zip)</a>
+            <a class="btn btn-primary" href="./${releaseInfo.zipFile}" download="${releaseInfo.zipFile}">${dlLabel}</a>
           </div>
           <ol class="wiz-list">
-            <li><strong>Windows:</strong> Right-click <code>gonetube.zip</code> and click <strong>Extract All</strong>.</li>
-            <li><strong>Mac:</strong> Double-click <code>gonetube.zip</code> to unzip it.</li>
+            <li><strong>Windows:</strong> Right-click <code>${releaseInfo.zipFile}</code> and click <strong>Extract All</strong>.</li>
+            <li><strong>Mac:</strong> Double-click <code>${releaseInfo.zipFile}</code> to unzip it.</li>
           </ol>
           <div class="wiz-warn"><strong>Keep this folder:</strong> Put the unzipped <code>gonetube</code> folder somewhere safe (like Documents). If you delete it, the extension stops working.</div>
           <div class="wiz-check"><strong>You should see:</strong> A folder named <code>gonetube</code> with <code>manifest.json</code> inside.</div>

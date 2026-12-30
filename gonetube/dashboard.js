@@ -1281,6 +1281,8 @@ function renderSheetsTab() {
       className: 'muted',
       text: settings.spreadsheetName
         ? `Connected spreadsheet: ${settings.spreadsheetName}${
+            settings.scriptVersion ? ` • Script v${settings.scriptVersion}` : ''
+          }${
             settings.lastSyncedAt ? ` • Last synced: ${formatDateTime(settings.lastSyncedAt)}` : ''
           }`
         : 'Connect a Google spreadsheet to keep all playlist tabs, Missing Videos, and Archive in the cloud.'
@@ -1528,6 +1530,11 @@ function setupGlobalActions() {
 }
 
 async function init() {
+  const appSub = document.getElementById('app-subtitle');
+  const ver = chrome.runtime?.getManifest?.()?.version;
+  if (appSub && ver) {
+    appSub.textContent = `Deleted Video Tracker • v${ver}`;
+  }
   setupGlobalActions();
   await refreshDb();
   parseHash();

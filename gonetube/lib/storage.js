@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS = {
   connectionGen: 0,
   spreadsheetUrl: '',
   spreadsheetName: '',
+  scriptVersion: '',
   autoSyncSheets: true,
   onboardingDone: false,
   lastSyncedAt: null
