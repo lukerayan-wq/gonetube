@@ -512,11 +512,16 @@
           continue;
         }
 
-        // Trigger lazy-load; periodically nudge up then down so YouTube's IntersectionObserver re-fires
-        if (stagnantMs - lastNudgeAt >= 1500) {
+        // Trigger lazy-load; scroll continuation fully out of viewport then back so YouTube's IntersectionObserver re-fires
+        if (stagnantMs > 0 && stagnantMs - lastNudgeAt >= 2000) {
           lastNudgeAt = stagnantMs;
-          window.scrollTo(0, Math.max(0, document.documentElement.scrollHeight - 400));
-          await sleep(140);
+          const nudgeY =
+            stagnantMs >= 5000
+              ? 0
+              : Math.max(0, document.documentElement.scrollHeight - Math.max(window.innerHeight * 2, 1800));
+          window.scrollTo({ top: nudgeY, behavior: 'instant' });
+          window.dispatchEvent(new Event('scroll'));
+          await sleep(280);
         }
 
         if (continuation) {
@@ -526,7 +531,8 @@
             // fallback below
           }
         }
-        window.scrollTo(0, document.documentElement.scrollHeight);
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        window.dispatchEvent(new Event('scroll'));
 
         await sleep(POLL_MS);
 
@@ -542,7 +548,8 @@
         } else {
           stagnantMs += POLL_MS;
           const spinner = continuation?.querySelector('tp-yt-paper-spinner[active], .yt-spinner');
-          const baseLimit = stillExpectingMore || prevCount % 100 === 0 ? 10500 : 4500;
+          const baseLimit =
+            stillExpectingMore || prevCount % 100 === 0 || Boolean(continuation) ? 16000 : 4500;
           const limit = spinner ? baseLimit + 3000 : baseLimit;
           if (stagnantMs >= limit) {
             endedByTimeout = true;
