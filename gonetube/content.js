@@ -95,7 +95,7 @@
     return null;
   }
 
-  function extractHiddenUnavailableCount(container) {
+  function extractHiddenUnavailableInfo(container) {
     const alertSelectors = [
       'ytd-alert-with-button-renderer',
       'ytd-message-renderer',
@@ -110,14 +110,20 @@
         const match = text.match(/(\d[\d,]*)\s+unavailable\s+videos?\s+(?:are|is)\s+hidden/i);
         if (match) {
           const parsed = parseInt(match[1].replace(/,/g, ''), 10);
-          if (Number.isFinite(parsed)) return parsed;
+          if (Number.isFinite(parsed)) {
+            return { count: parsed, exact: true, hasBanner: true };
+          }
         }
         if (/unavailable\s+video.*hidden/i.test(text)) {
-          return 1;
+          return { count: 1, exact: false, hasBanner: true };
         }
       }
     }
-    return 0;
+    return { count: 0, exact: true, hasBanner: false };
+  }
+
+  function extractHiddenUnavailableCount(container) {
+    return extractHiddenUnavailableInfo(container).count;
   }
 
   function parseVideoLink(href) {
@@ -459,9 +465,11 @@
       }
 
       const expectedTotal = extractExpectedTotalCount(container);
-      const hiddenCountEarly = extractHiddenUnavailableCount(container);
+      const hiddenInfoEarly = extractHiddenUnavailableInfo(container);
       const expectedPlayable =
-        expectedTotal != null ? Math.max(0, expectedTotal - hiddenCountEarly) : null;
+        expectedTotal != null && hiddenInfoEarly.exact
+          ? Math.max(0, expectedTotal - hiddenInfoEarly.count)
+          : null;
 
       let prevCount = getVideoRenderers(container, startingListId).length;
       let stagnantMs = 0;
@@ -582,9 +590,16 @@
         };
       }
 
-      const hiddenCountNow = extractHiddenUnavailableCount(container);
+      const hiddenInfoNow = extractHiddenUnavailableInfo(container);
+      const isUnnumberedHiddenBanner = hiddenInfoNow.hasBanner && !hiddenInfoNow.exact;
+      const hiddenCountNow =
+        isUnnumberedHiddenBanner && expectedTotal != null && expectedTotal > items.length
+          ? expectedTotal - items.length
+          : hiddenInfoNow.count;
       const expectedPlayableNow =
-        expectedTotal != null ? Math.max(0, expectedTotal - hiddenCountNow) : null;
+        expectedTotal != null && hiddenInfoNow.exact
+          ? Math.max(0, expectedTotal - hiddenInfoNow.count)
+          : null;
 
       // B1: refuse incomplete scan if loop timed out while YouTube's continuation loader was still active
       if (!forceSave && endedByTimeout && continuationStillPresent) {
@@ -597,7 +612,7 @@
         };
       }
 
-      // B1: if no continuation loader remains, but loaded count < expected playable count, ask user to confirm
+      // B1: if no continuation loader remains, but loaded count < expected playable count (with no unnumbered hidden banner), ask user to confirm
       if (!forceSave && expectedPlayableNow != null && items.length < expectedPlayableNow) {
         resetFloatingPill();
         return {
@@ -606,7 +621,7 @@
           confirmReason: 'count_below_expected',
           loadedCount: items.length,
           expectedCount: expectedPlayableNow,
-          error: `Loaded ${items.length} of ${expectedPlayableNow} expected videos (some unavailable videos may be hidden with no banner). Retry or save anyway?`
+          error: `Loaded ${items.length} of ${expectedPlayableNow} expected videos (some unavailable videos may be hidden with no banner). Click Save anyway if the playlist reached the bottom.`
         };
       }
 
