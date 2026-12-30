@@ -48,6 +48,7 @@ var MISSING_HEADERS = [
   'Status',
   'Last Seen',
   'Find Alternative',
+  'Action',
   'Notes'
 ];
 
@@ -68,6 +69,7 @@ var ARCHIVE_HEADERS = [
 var TOTAL_ARCHIVE_COLS = ARCHIVE_HEADERS.length; // 11 (col 11 is hidden Alert Key)
 var ACTION_CHOICES = ['Replaced', 'Removed by Me', 'Dismissed'];
 var PLAYLIST_WIDTHS = [56, 360, 175, 80, 345, 95, 105, 130, 132, 220];
+var MISSING_WIDTHS = [170, 56, 350, 175, 80, 345, 110, 105, 130, 132, 220];
 var SUMMARY_WIDTHS = [170, 56, 350, 175, 80, 345, 110, 125, 115, 220];
 
 function onOpen() {
@@ -160,18 +162,31 @@ function isGoneTubePlaylistSheet(sheet) {
 
 /**
  * Automatically moves resolved row(s) to the Archive tab as soon as you choose or paste
- * "Replaced", "Removed by Me", or "Dismissed" in the Action column (column 9).
+ * "Replaced", "Removed by Me", or "Dismissed" in the Action column:
+ * - Column 9 on GoneTube playlist tabs
+ * - Column 10 on the "Missing Videos" summary tab
  * B4: strictly ignores user-owned tabs. C15: supports multi-row paste bottom-up under script lock.
  */
+function isGoneTubeMissingSheet(sheet) {
+  if (!sheet) return false;
+  var role = getSheetMetaValue(sheet, META_KEY_ROLE);
+  if (role === 'missing') return true;
+  if (role) return false;
+  return sheet.getName() === MISSING_TAB_NAME && hasExactHeadersPrefix(sheet, MISSING_HEADERS, 7);
+}
+
 function onEdit(e) {
   if (!e || !e.range) return;
   var sheet = e.range.getSheet();
-  if (!isGoneTubePlaylistSheet(sheet)) return;
+  var isPlaylist = isGoneTubePlaylistSheet(sheet);
+  var isMissing = !isPlaylist && isGoneTubeMissingSheet(sheet);
+  if (!isPlaylist && !isMissing) return;
 
+  var targetActionCol = isMissing ? 10 : 9;
   var startCol = e.range.getColumn();
   var numCols = typeof e.range.getNumColumns === 'function' ? e.range.getNumColumns() : 1;
   var endCol = startCol + numCols - 1;
-  if (startCol > 9 || endCol < 9) return;
+  if (startCol > targetActionCol || endCol < targetActionCol) return;
 
   var startRow = Math.max(2, e.range.getRow());
   var numRows = typeof e.range.getNumRows === 'function' ? e.range.getNumRows() : 1;
@@ -187,46 +202,118 @@ function onEdit(e) {
 
     var ss = sheet.getParent();
     var count = endRow - startRow + 1;
-    var actionVals = sheet.getRange(startRow, 9, count, 1).getValues();
-    var colsToRead = Math.min(Math.max(sheet.getLastColumn(), VISIBLE_PLAYLIST_COLS), TOTAL_PLAYLIST_COLS);
-    var dispRows = sheet.getRange(startRow, 1, count, colsToRead).getDisplayValues();
+    var actionVals = sheet.getRange(startRow, targetActionCol, count, 1).getValues();
     var rowsToArchive = [];
-    var rowsToDelete = [];
     var today = todayDateString();
 
-    for (var i = 0; i < count; i++) {
-      var rawVal = (count === 1 && numCols === 1 && e.value !== undefined) ? e.value : actionVals[i][0];
-      var action = normalizeActionValue(rawVal);
-      if (!action) continue;
-      var vals = dispRows[i];
-      var status = String(vals[5] || '');
-      if (status === 'Active') {
-        sheet.getRange(startRow + i, 9).clearContent();
-        continue;
-      }
-      rowsToArchive.push([
-        sheet.getName(),
-        vals[0],
-        vals[1],
-        vals[2],
-        cleanDurationText(vals[3]),
-        vals[4],
-        status || 'Hidden',
-        action,
-        today,
-        vals[9] || '',
-        colsToRead >= 11 ? (vals[10] || '') : ''
-      ]);
-      rowsToDelete.push(startRow + i);
-    }
+    if (isPlaylist) {
+      var colsToRead = Math.min(Math.max(sheet.getLastColumn(), VISIBLE_PLAYLIST_COLS), TOTAL_PLAYLIST_COLS);
+      var dispRows = sheet.getRange(startRow, 1, count, colsToRead).getDisplayValues();
+      var rowsToDelete = [];
 
-    if (rowsToArchive.length > 0) {
-      appendRowsToArchive(ss, rowsToArchive);
-      for (var d = rowsToDelete.length - 1; d >= 0; d--) {
-        sheet.deleteRow(rowsToDelete[d]);
+      for (var i = 0; i < count; i++) {
+        var rawVal = (count === 1 && numCols === 1 && e.value !== undefined) ? e.value : actionVals[i][0];
+        var action = normalizeActionValue(rawVal);
+        if (!action) continue;
+        var vals = dispRows[i];
+        var status = String(vals[5] || '');
+        if (status === 'Active') {
+          sheet.getRange(startRow + i, 9).clearContent();
+          continue;
+        }
+        rowsToArchive.push([
+          sheet.getName(),
+          vals[0],
+          vals[1],
+          vals[2],
+          cleanDurationText(vals[3]),
+          vals[4],
+          status || 'Hidden',
+          action,
+          today,
+          vals[9] || '',
+          colsToRead >= 11 ? (vals[10] || '') : ''
+        ]);
+        rowsToDelete.push(startRow + i);
+      }
+
+      if (rowsToArchive.length > 0) {
+        appendRowsToArchive(ss, rowsToArchive);
+        for (var d = rowsToDelete.length - 1; d >= 0; d--) {
+          sheet.deleteRow(rowsToDelete[d]);
+        }
+      }
+      rebuildMissingVideosTab(ss);
+    } else {
+      // Editing Action (col 10) directly on "Missing Videos" tab
+      var missingCols = Math.min(Math.max(sheet.getLastColumn(), MISSING_HEADERS.length), MISSING_HEADERS.length);
+      var missingDisp = sheet.getRange(startRow, 1, count, missingCols).getDisplayValues();
+      var deletesByTab = {};
+
+      for (var j = 0; j < count; j++) {
+        var mRawVal = (count === 1 && numCols === 1 && e.value !== undefined) ? e.value : actionVals[j][0];
+        var mAction = normalizeActionValue(mRawVal);
+        if (!mAction) continue;
+        var mVals = missingDisp[j];
+        var plName = String(mVals[0] || '');
+        var mUrl = String(mVals[5] || '');
+        var mVidId = extractVideoIdFromUrl(mUrl);
+        var mStatus = String(mVals[6] || 'Hidden');
+        var mNotes = missingCols >= 11 ? String(mVals[10] || '') : '';
+        var alertKey = '';
+
+        // Locate and remove matching non-Active row on the source playlist tab
+        var plSheet = plName ? ss.getSheetByName(plName) : null;
+        if (plSheet && isGoneTubePlaylistSheet(plSheet) && plSheet.getLastRow() >= 2) {
+          var plCols = Math.min(Math.max(plSheet.getLastColumn(), VISIBLE_PLAYLIST_COLS), TOTAL_PLAYLIST_COLS);
+          var plRows = plSheet.getRange(2, 1, plSheet.getLastRow() - 1, plCols).getDisplayValues();
+          for (var p = plRows.length - 1; p >= 0; p--) {
+            var pRow = plRows[p];
+            var pStatus = String(pRow[5] || '');
+            if (pStatus === 'Active') continue;
+            var pUrl = String(pRow[4] || '');
+            var pVidId = extractVideoIdFromUrl(pUrl);
+            var isMatch = (mVidId && pVidId && mVidId === pVidId) || (mUrl && pUrl === mUrl);
+            if (!isMatch) continue;
+            if (!mNotes && pRow[9]) mNotes = String(pRow[9]);
+            if (plCols >= 11 && pRow[10]) alertKey = String(pRow[10]);
+            if (!deletesByTab[plName]) deletesByTab[plName] = { sheet: plSheet, rows: [] };
+            var absRow = p + 2;
+            if (deletesByTab[plName].rows.indexOf(absRow) === -1) {
+              deletesByTab[plName].rows.push(absRow);
+            }
+            break;
+          }
+        }
+
+        rowsToArchive.push([
+          plName,
+          mVals[1],
+          mVals[2],
+          mVals[3],
+          cleanDurationText(mVals[4]),
+          mUrl,
+          mStatus || 'Hidden',
+          mAction,
+          today,
+          mNotes,
+          alertKey
+        ]);
+      }
+
+      if (rowsToArchive.length > 0) {
+        appendRowsToArchive(ss, rowsToArchive);
+        var tabKeys = Object.keys(deletesByTab);
+        for (var t = 0; t < tabKeys.length; t++) {
+          var entry = deletesByTab[tabKeys[t]];
+          entry.rows.sort(function (a, b) { return b - a; });
+          for (var rIdx = 0; rIdx < entry.rows.length; rIdx++) {
+            entry.sheet.deleteRow(entry.rows[rIdx]);
+          }
+        }
+        rebuildMissingVideosTab(ss);
       }
     }
-    rebuildMissingVideosTab(ss);
   } finally {
     if (lock) {
       try {
@@ -989,6 +1076,7 @@ function rebuildMissingVideosTab(ssArg) {
     'center', // Status
     'center', // Last Seen
     'center', // Find Alternative
+    'center', // Action
     'left'    // Notes
   ];
 
@@ -1018,6 +1106,7 @@ function rebuildMissingVideosTab(ssArg) {
           sanitizeCellText(status),
           sanitizeCellText(r[6] || ''),
           '',
+          '',
           sanitizeCellText(r[9] || '')
         ]);
         collectedFormulas.push([formulas[i][0] || '']);
@@ -1041,7 +1130,7 @@ function rebuildMissingVideosTab(ssArg) {
   ensureSheetCapacity(missingSheet, Math.max(2, collectedValues.length + 1), MISSING_HEADERS.length);
   clearExistingFilter(missingSheet);
   clearManagedColumns(missingSheet, MISSING_HEADERS.length);
-  styleHeaderRow(missingSheet, MISSING_HEADERS, '#991b1b', SUMMARY_WIDTHS, missingAlignments);
+  styleHeaderRow(missingSheet, MISSING_HEADERS, '#991b1b', MISSING_WIDTHS, missingAlignments);
 
   if (collectedValues.length > 0) {
     missingSheet.getRange(2, 5, collectedValues.length, 1).setNumberFormat('@');
@@ -1059,6 +1148,12 @@ function rebuildMissingVideosTab(ssArg) {
 
     missingSheet.setRowHeights(2, collectedValues.length, 28);
     missingSheet.getRange(2, 9, collectedFormulas.length, 1).setFormulas(collectedFormulas);
+
+    var missingActionRule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(ACTION_CHOICES, true)
+      .setAllowInvalid(false)
+      .build();
+    missingSheet.getRange(2, 10, collectedValues.length, 1).setDataValidation(missingActionRule);
   } else {
     missingSheet
       .getRange(2, 1)

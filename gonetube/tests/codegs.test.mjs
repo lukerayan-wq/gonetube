@@ -505,3 +505,37 @@ test('C3, C5, C14, C15, C16, C22: protects personal tabs, filters all 11 cols, e
   assert.ok(ownedArchive, 'Owned Archive (2) created without clobbering personal Archive');
   assert.equal(ownedArchive.getLastRow(), 3, 'Header + 2 archived rows');
 });
+
+test('Missing Videos tab includes Action dropdown and onEdit archives directly from Missing Videos', () => {
+  const { sandbox, ss, post } = createMockSpreadsheetEnv();
+
+  const res = post({
+    action: 'sync_playlist',
+    playlist: { id: 'PL_MISS', title: 'Music' },
+    rows: [
+      { no: 1, videoId: 'a1', title: 'Active Song', channel: 'Ch', length: '3:00', url: 'https://www.youtube.com/watch?v=a1', status: 'Active', lastSeen: '2026-12-30' },
+      { no: 2, videoId: 'm1', title: 'Hidden Song', channel: 'Ch1', length: '4:01', url: 'https://www.youtube.com/watch?v=m1', status: 'Hidden', lastSeen: '2026-12-30', alertKey: 'PL_MISS|m1|k1' },
+      { no: 3, videoId: 'm2', title: 'Private Song', channel: 'Ch2', length: '2:50', url: 'https://www.youtube.com/watch?v=m2', status: 'Private', lastSeen: '2026-12-30', alertKey: 'PL_MISS|m2|k2' }
+    ]
+  });
+  assert.equal(res.ok, true);
+
+  const missingSheet = ss.getSheetByName('Missing Videos');
+  assert.ok(missingSheet, 'Missing Videos tab must exist');
+  assert.equal(missingSheet.getRange(1, 10).getDisplayValues()[0][0], 'Action');
+  assert.equal(missingSheet.getRange(1, 11).getDisplayValues()[0][0], 'Notes');
+  assert.equal(missingSheet.getLastRow(), 3, 'Header + 2 missing rows');
+
+  // Choose "Replaced" on row 2 directly inside Missing Videos tab (col 10)
+  missingSheet.getRange(2, 10).setValue('Replaced');
+  sandbox.onEdit({ range: missingSheet.getRange(2, 10), value: 'Replaced' });
+
+  const plSheet = ss.getSheetByName(res.tabName);
+  const archiveSheet = ss.getSheetByName('Archive');
+  assert.equal(plSheet.getLastRow(), 3, 'Playlist tab should have header + Active + remaining Private row');
+  assert.equal(missingSheet.getLastRow(), 2, 'Missing Videos should now have header + 1 remaining row');
+  assert.equal(archiveSheet.getLastRow(), 2, 'Archive should have header + 1 archived row');
+  assert.equal(archiveSheet.getRange(2, 8).getDisplayValues()[0][0], 'Replaced');
+  assert.equal(archiveSheet.getRange(2, 11).getDisplayValues()[0][0], 'PL_MISS|m1|k1', 'Alert Key must be preserved in Archive');
+});
+
