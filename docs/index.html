@@ -234,7 +234,7 @@
     }
 
     .outcome-label {
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -265,7 +265,7 @@
 
     .outcome-arrow {
       text-align: center;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: #86efac;
       margin: 4px 0 10px;
@@ -278,12 +278,12 @@
     }
 
     .outcome-sub {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--muted);
     }
 
     .pill-tag {
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
@@ -355,7 +355,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -413,7 +413,7 @@
     .narration-badge {
       padding: 4px 10px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -505,7 +505,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -528,7 +528,7 @@
     }
 
     .wiz-kicker {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -722,7 +722,7 @@
     th {
       background: var(--surface-2);
       color: var(--muted);
-      font-size: 12.5px;
+      font-size: 14px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -737,7 +737,7 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 600;
     }
 
@@ -952,7 +952,7 @@
               <span id="stage-badge" class="narration-badge"></span>
               <div id="stage-caption-text" class="narration-text"></div>
             </div>
-            <span id="stage-tag" style="color:var(--muted);font-size:13px;font-weight:700"></span>
+            <span id="stage-tag" style="color:var(--muted);font-size:14px;font-weight:700"></span>
           </div>
         </div>
 
@@ -982,7 +982,7 @@
         <div class="wizard-card" id="wizard-card">
           <div class="wizard-top">
             <div id="wizard-tabs" class="wizard-tabs" role="tablist" aria-label="Setup steps"></div>
-            <button type="button" id="wiz-reset-btn" class="btn-link" style="font-size:13px;min-height:36px">Start over</button>
+            <button type="button" id="wiz-reset-btn" class="btn-link" style="font-size:14px;min-height:36px">Start over</button>
           </div>
 
           <div id="wizard-body" class="wizard-body"></div>
@@ -1066,6 +1066,13 @@
           </details>
 
           <details class="faq-item">
+            <summary>What if I removed a video from the playlist myself?</summary>
+            <div class="faq-answer">
+              GoneTube cannot tell who removed a video, so it lists that one as missing too. Open the dashboard and click <strong>Removed by Me</strong> to clear it.
+            </div>
+          </details>
+
+          <details class="faq-item">
             <summary>Do I need Google Sheets to use GoneTube?</summary>
             <div class="faq-answer">
               No. GoneTube works completely inside your browser by default. Google Sheets is an optional extra if you want a cloud spreadsheet backup with automatic archiving and 1-click search links.
@@ -1124,7 +1131,7 @@
     <footer>
       <div>
         <div>Made by Luke Rayan<span id="site-version"></span> · If GoneTube saved your playlist, feel free to send a coffee my way.</div>
-        <div style="margin-top:4px;font-size:12.5px;color:#6b7280">GoneTube is not affiliated with YouTube or Google.</div>
+        <div style="margin-top:4px;font-size:14px;color:#6b7280">GoneTube is not affiliated with YouTube or Google.</div>
       </div>
       <div class="footer-links">
         <a href="https://github.com/lukerayan-wq/gonetube" target="_blank" rel="noopener noreferrer">Source Code</a>
@@ -1760,7 +1767,7 @@
                 <input id="wiz-url-check" class="url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
                 <button type="button" id="wiz-url-btn" class="btn">Check</button>
               </div>
-              <div id="wiz-url-msg" style="margin-top:8px;font-size:13.5px" aria-live="polite"></div>
+              <div id="wiz-url-msg" style="margin-top:8px;font-size:14px" aria-live="polite"></div>
             </div>
           </details>
         `;
@@ -1973,7 +1980,7 @@
             <strong>${r.title}</strong>
             <span class="pill-tag ${tagCls}">${r.status}</span>
           </div>
-          <div style="font-size:13.5px;color:var(--muted);margin-bottom:${r.status !== 'Active' ? '10px' : '0'}">${r.channel}</div>
+          <div style="font-size:14px;color:var(--muted);margin-bottom:${r.status !== 'Active' ? '10px' : '0'}">${r.channel}</div>
         `;
         if (r.status !== 'Active') {
           const mWrap = document.createElement('div');

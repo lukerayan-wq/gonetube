@@ -994,7 +994,7 @@
       }
     } else if (summary.newlyMissingCount > 0) {
       isWarning = true;
-      headline = `⚠️ ${summary.newlyMissingCount} video(s) disappeared!`;
+      headline = `⚠️ ${summary.newlyMissingCount} video(s) missing or unavailable`;
       const previewTitles = summary.newlyMissing
         .slice(0, 2)
         .map((m) => m.title || m.videoId)
@@ -1003,6 +1003,7 @@
         summary.newlyMissingCount > 2
           ? `${previewTitles} + ${summary.newlyMissingCount - 2} more`
           : previewTitles;
+      subline += ' • Removed one yourself? Mark it "Removed by Me" in the dashboard.';
     } else {
       headline = `✅ No new deletions (${summary.totalVideos} videos)`;
       const parts = [];

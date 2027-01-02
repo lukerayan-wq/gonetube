@@ -6,9 +6,7 @@
   "description": "Snapshot your YouTube playlists (including Private & Watch Later), recover titles of deleted videos, and sync directly to Google Sheets.",
   "permissions": [
     "storage",
-    "unlimitedStorage",
-    "activeTab",
-    "tabs"
+    "unlimitedStorage"
   ],
   "host_permissions": [
     "https://www.youtube.com/*",

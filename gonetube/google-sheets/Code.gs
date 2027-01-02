@@ -175,6 +175,78 @@ function isGoneTubeMissingSheet(sheet) {
   return sheet.getName() === MISSING_TAB_NAME && hasExactHeadersPrefix(sheet, MISSING_HEADERS, 7);
 }
 
+/**
+ * Notes live on the playlist tab; "Missing Videos" is rebuilt from it on every sync.
+ * These helpers keep both Notes columns equal so text typed on either tab is never lost.
+ */
+function noteRowKey(url) {
+  return extractVideoIdFromUrl(url) || String(url || '').trim();
+}
+
+function findMissingSheet(ss) {
+  var sheets = ss.getSheets();
+  for (var i = 0; i < sheets.length; i++) {
+    if (isGoneTubeMissingSheet(sheets[i])) return sheets[i];
+  }
+  return null;
+}
+
+/** Copies notes edited on one tab to the matching row on the other tab (also copies a cleared note). */
+function mirrorEditedNotes(ss, sheet, isMissing, startRow, endRow) {
+  if (endRow < startRow) return;
+  var cols = isMissing ? MISSING_HEADERS.length : VISIBLE_PLAYLIST_COLS;
+  var edited = sheet.getRange(startRow, 1, endRow - startRow + 1, cols).getDisplayValues();
+  for (var i = 0; i < edited.length; i++) {
+    var row = edited[i];
+    var key = noteRowKey(isMissing ? row[5] : row[4]);
+    if (!key) continue;
+    var target = isMissing ? ss.getSheetByName(String(row[0] || '')) : findMissingSheet(ss);
+    if (!target || target.getLastRow() < 2) continue;
+    if (isMissing && !isGoneTubePlaylistSheet(target)) continue;
+
+    var targetRows = target.getRange(2, 1, target.getLastRow() - 1, cols === 10 ? MISSING_HEADERS.length : VISIBLE_PLAYLIST_COLS).getDisplayValues();
+    for (var t = 0; t < targetRows.length; t++) {
+      var targetRow = targetRows[t];
+      if (noteRowKey(isMissing ? targetRow[4] : targetRow[5]) !== key) continue;
+      if (!isMissing && String(targetRow[0] || '') !== sheet.getName()) continue;
+      target
+        .getRange(t + 2, isMissing ? 10 : 11)
+        .setValue(sanitizeCellText(isMissing ? row[10] : row[9]));
+      break;
+    }
+  }
+}
+
+/** Safety net: before a rebuild, saves "Missing Videos" notes whose playlist row has no note yet. */
+function carryMissingNotesToPlaylists(ss) {
+  var missingSheet = findMissingSheet(ss);
+  if (!missingSheet || missingSheet.getLastRow() < 2) return;
+  var rows = missingSheet
+    .getRange(2, 1, missingSheet.getLastRow() - 1, MISSING_HEADERS.length)
+    .getDisplayValues();
+  var notesByTab = {};
+  for (var i = 0; i < rows.length; i++) {
+    var key = noteRowKey(rows[i][5]);
+    var note = String(rows[i][10] || '');
+    var tab = String(rows[i][0] || '');
+    if (!key || !note || !tab) continue;
+    if (!notesByTab[tab]) notesByTab[tab] = {};
+    notesByTab[tab][key] = note;
+  }
+
+  var tabs = Object.keys(notesByTab);
+  for (var n = 0; n < tabs.length; n++) {
+    var sheet = ss.getSheetByName(tabs[n]);
+    if (!sheet || !isGoneTubePlaylistSheet(sheet) || sheet.getLastRow() < 2) continue;
+    var plRows = sheet.getRange(2, 1, sheet.getLastRow() - 1, VISIBLE_PLAYLIST_COLS).getDisplayValues();
+    for (var p = 0; p < plRows.length; p++) {
+      var saved = notesByTab[tabs[n]][noteRowKey(plRows[p][4])];
+      if (!saved || plRows[p][9]) continue;
+      sheet.getRange(p + 2, 10).setValue(sanitizeCellText(saved));
+    }
+  }
+}
+
 function onEdit(e) {
   if (!e || !e.range) return;
   var sheet = e.range.getSheet();
@@ -186,7 +258,10 @@ function onEdit(e) {
   var startCol = e.range.getColumn();
   var numCols = typeof e.range.getNumColumns === 'function' ? e.range.getNumColumns() : 1;
   var endCol = startCol + numCols - 1;
-  if (startCol > targetActionCol || endCol < targetActionCol) return;
+  var notesCol = isMissing ? 11 : 10;
+  var touchesAction = startCol <= targetActionCol && endCol >= targetActionCol;
+  var touchesNotes = startCol <= notesCol && endCol >= notesCol;
+  if (!touchesAction && !touchesNotes) return;
 
   var startRow = Math.max(2, e.range.getRow());
   var numRows = typeof e.range.getNumRows === 'function' ? e.range.getNumRows() : 1;
@@ -201,6 +276,10 @@ function onEdit(e) {
     }
 
     var ss = sheet.getParent();
+    if (touchesNotes) mirrorEditedNotes(ss, sheet, isMissing, startRow, endRow);
+    if (!touchesAction) return;
+    carryMissingNotesToPlaylists(ss);
+
     var count = endRow - startRow + 1;
     var actionVals = sheet.getRange(startRow, targetActionCol, count, 1).getValues();
     var rowsToArchive = [];
@@ -782,6 +861,9 @@ function syncPlaylistToSheet(ss, payload) {
   }
   var rows = Array.isArray(payload.rows) ? payload.rows : [];
 
+  // Save notes typed on "Missing Videos" before tabs are renamed or rebuilt
+  carryMissingNotesToPlaylists(ss);
+
   // B4 & B9: locate owned tab by playlistId (or safely adopt matching v1.2.1 tab / create unique tab)
   var sheet = findOrCreatePlaylistSheet(ss, playlistId, playlist.title);
   var tabName = sheet.getName();
@@ -1040,6 +1122,7 @@ function isAdoptableMissingSheet(sheet) {
 function rebuildMissingVideosTab(ssArg) {
   var ss = ssArg || SpreadsheetApp.getActiveSpreadsheet();
   var sheets = ss.getSheets();
+  carryMissingNotesToPlaylists(ss);
   var missingSheet = null;
   for (var m = 0; m < sheets.length; m++) {
     if (getSheetMetaValue(sheets[m], META_KEY_ROLE) === 'missing') {
@@ -1173,6 +1256,7 @@ function archiveReplacedRows() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheets = ss.getSheets();
   var movedCount = 0;
+  carryMissingNotesToPlaylists(ss);
   var today = todayDateString();
 
   for (var s = 0; s < sheets.length; s++) {

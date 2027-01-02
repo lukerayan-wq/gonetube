@@ -539,3 +539,41 @@ test('Missing Videos tab includes Action dropdown and onEdit archives directly f
   assert.equal(archiveSheet.getRange(2, 11).getDisplayValues()[0][0], 'PL_MISS|m1|k1', 'Alert Key must be preserved in Archive');
 });
 
+test('Notes typed on Missing Videos or the playlist tab survive every sync', () => {
+  const { sandbox, ss, post } = createMockSpreadsheetEnv();
+  const row = (no, id) => ({
+    no, videoId: id, title: `Song ${no}`, channel: 'Ch', length: '4:01',
+    url: `https://www.youtube.com/watch?v=${id}`, status: 'Hidden', lastSeen: '2026-12-30', alertKey: `PL_NOTE|${id}|k`
+  });
+  const payload = { action: 'sync_playlist', playlist: { id: 'PL_NOTE', title: 'Music' }, rows: [row(1, 'note001'), row(2, 'note002')] };
+  const tab = post(payload).tabName;
+  const pl = ss.getSheetByName(tab);
+  const missing = ss.getSheetByName('Missing Videos');
+  const read = (sheet, r, c) => sheet.getRange(r, c).getDisplayValues()[0][0];
+  const edit = (sheet, r, c, value) => {
+    sheet.getRange(r, c).setValue(value);
+    sandbox.onEdit({ range: sheet.getRange(r, c), value });
+  };
+
+  // Existing notes typed before this fix (no onEdit mirror) are saved by the next sync, even after a rename
+  missing.getRange(2, 11).setValue('old note');
+  assert.equal(post({ ...payload, playlist: { id: 'PL_NOTE', title: 'Renamed' } }).ok, true);
+  assert.equal(read(pl, 2, 10), 'old note');
+  assert.equal(read(missing, 2, 11), 'old note');
+  assert.equal(read(missing, 3, 11), '');
+
+  // Editing and clearing on either tab reaches the other tab and stays after sync
+  edit(missing, 2, 11, 'new note');
+  assert.equal(read(pl, 2, 10), 'new note');
+  edit(pl, 3, 10, '=1+1');
+  assert.equal(read(missing, 3, 11), '=1+1');
+  assert.equal(missing.grid[2][10].isFormula, false);
+  edit(pl, 2, 10, '');
+  post({ ...payload, playlist: { id: 'PL_NOTE', title: 'Renamed' } });
+  assert.equal(read(missing, 2, 11), '');
+  assert.equal(read(missing, 3, 11), '=1+1');
+
+  // Archiving keeps the note
+  edit(missing, 3, 10, 'Replaced');
+  assert.equal(read(ss.getSheetByName('Archive'), 2, 10), '=1+1');
+});

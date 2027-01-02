@@ -148,7 +148,7 @@ function renderResult(summary) {
   const headline = summary.isFirstSnapshot
     ? `Baseline saved (${summary.totalVideos} videos)`
     : hasMissing
-      ? `⚠️ ${summary.newlyMissingCount} video(s) disappeared!`
+      ? `⚠️ ${summary.newlyMissingCount} video(s) missing or unavailable`
       : `✅ No new deletions (${summary.totalVideos} videos)`;
 
   card.appendChild(el('div', { className: 'playlist-name', text: headline }));

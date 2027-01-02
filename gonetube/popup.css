@@ -19,14 +19,14 @@
 
 body {
   margin: 0;
-  width: 370px;
+  width: 440px;
   min-height: 220px;
   max-height: 580px;
   overflow-y: auto;
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -68,7 +68,7 @@ body {
 
 .subtitle {
   margin: 0;
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -107,7 +107,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 10px;
 }
@@ -122,7 +122,7 @@ button {
   cursor: pointer;
   border-radius: 8px;
   border: none;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   transition: background 0.15s ease, opacity 0.15s ease;
 }
@@ -157,7 +157,7 @@ button {
   background: transparent;
   color: #fda4af;
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .btn-ghost:hover {
@@ -179,7 +179,7 @@ button {
 
 .section-header h2 {
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
@@ -188,7 +188,7 @@ button {
 .count-pill {
   background: #262b38;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 999px;
@@ -226,14 +226,14 @@ button {
 
 .playlist-item-title {
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .playlist-item-meta {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -241,7 +241,7 @@ button {
 .badge-danger {
   background: #dc2626;
   color: #ffffff;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 999px;
@@ -251,7 +251,7 @@ button {
 .badge-ok {
   background: var(--ok-bg);
   color: var(--ok-text);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 999px;
@@ -265,7 +265,7 @@ button {
 .missing-preview {
   margin: 8px 0 0;
   padding-left: 16px;
-  font-size: 12px;
+  font-size: 14px;
   color: #fecdd3;
 }
 
@@ -274,7 +274,15 @@ button {
 }
 
 .progress-text {
-  font-size: 12px;
+  font-size: 14px;
   color: #fda4af;
   margin-top: 8px;
+}
+
+.brand-dot {
+  flex-shrink: 0;
+}
+
+.header .btn-ghost {
+  white-space: nowrap;
 }
